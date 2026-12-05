@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Turnos · Sol Libra Estudio</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pacifico&family=Quicksand:wght@500;600;700&display=swap">
+<style>
+:root{--bg:#ffeef4;--card:#fff;--ink:#5a1230;--muted:#9a5a74;--pink:#e0245f;--pink2:#ff7fa8;--soft:#ffe1ec;--line:#f6bfd3;--off:#f3dfe7;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#2a0f1b;--card:#3a1626;--ink:#ffe6ef;--muted:#e3a7bf;--pink:#ff5c8f;--pink2:#ff8fb3;--soft:#4d1d31;--line:#6b2a45;--off:#46202f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#2a0f1b;--card:#3a1626;--ink:#ffe6ef;--muted:#e3a7bf;--pink:#ff5c8f;--pink2:#ff8fb3;--soft:#4d1d31;--line:#6b2a45;--off:#46202f;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:'Quicksand',system-ui,sans-serif;font-weight:600;line-height:1.4;padding:0 14px 40px}
+main{max-width:520px;margin:0 auto}
+header{text-align:center;padding:22px 0 8px}
+h1{font-family:'Pacifico',cursive;font-weight:400;font-size:2.4rem;line-height:1.1;color:var(--pink);margin:0}
+header p{margin:6px 0 0;color:var(--muted)}
+section{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:16px;margin-top:14px}
+h2{font-family:'Pacifico',cursive;font-weight:400;font-size:1.25rem;margin:0 0 10px;color:var(--ink)}
+.item{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px dashed var(--line)}
+.item:first-of-type{border-top:0}
+.item .n{flex:1}
+.item small{display:block;color:var(--muted);font-weight:500}
+.price{white-space:nowrap}
+.step{display:flex;align-items:center;gap:8px}
+.step button{width:34px;height:34px;border-radius:50%;border:2px solid var(--pink);background:var(--card);color:var(--pink);font:700 1.2rem/1 inherit;cursor:pointer}
+.step button:disabled{opacity:.35;cursor:default}
+.step b{min-width:16px;text-align:center}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center}
+.cal .h{font-size:.75rem;color:var(--muted);padding-bottom:2px}
+.d{aspect-ratio:1;border-radius:12px;border:2px solid transparent;background:var(--soft);color:var(--ink);font:700 .95rem inherit;cursor:pointer;position:relative}
+.d.off{background:var(--off);color:var(--muted);opacity:.5;cursor:default;text-decoration:line-through}
+.d.sel{background:var(--pink);color:#fff;border-color:var(--pink)}
+.d.rec::after{content:"";position:absolute;top:4px;right:4px;width:6px;height:6px;border-radius:50%;background:var(--pink2)}
+.d.sel.rec::after{background:#fff}
+.blank{visibility:hidden}
+.note{font-size:.82rem;color:var(--muted);margin:10px 0 0}
+.times{display:flex;flex-wrap:wrap;gap:8px}
+.t{padding:9px 16px;border-radius:999px;border:2px solid var(--pink);background:var(--card);color:var(--pink);font:700 1rem inherit;cursor:pointer}
+.t.sel{background:var(--pink);color:#fff}
+.t:disabled{opacity:.35;cursor:default}
+input{width:100%;padding:12px 14px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:600 1rem inherit}
+.row{display:flex;justify-content:space-between;padding:3px 0}
+.tot{border-top:2px solid var(--line);margin-top:8px;padding-top:8px;font-size:1.2rem;color:var(--pink)}
+.btns{display:grid;gap:10px;margin-top:14px}
+.btn{display:block;text-align:center;text-decoration:none;padding:14px;border-radius:16px;font:700 1.05rem inherit;color:#fff;background:var(--pink)}
+.btn.ig{background:#8a3ab9}
+.btn.dis{opacity:.4;pointer-events:none}
+.empty{color:var(--muted);font-weight:500;margin:0}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;font-size:.9rem;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90%;text-align:center}
+#toast.on{opacity:1}
+.t.busy{background:var(--off);color:var(--muted);border-color:var(--line);text-decoration:line-through}
+#admin{margin-top:14px;background:var(--soft);border:2px solid var(--pink);border-radius:18px;padding:12px}
+#admin p{margin:0 0 10px}
+.ab{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+button.btn{border:0;width:100%;cursor:pointer}
+button.btn:disabled{opacity:.4;cursor:default}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--pink2);outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>Sol Libra Estudio</h1>
+  <p>Turnos de manicuría · Diciembre 2026</p>
+</header>
+
+<section>
+  <h2>1. Elegí tus servicios</h2>
+  <div id="services"></div>
+</section>
+
+<section>
+  <h2>2. Elegí el día</h2>
+  <div class="cal" id="cal"></div>
+  <p class="note">El punto rosa marca días con recargo. Los días 24 y 31 tienen 20% y los domingos 15%. El 25 es feriado.</p>
+</section>
+
+<section>
+  <h2>3. Elegí el horario</h2>
+  <div id="times"><p class="empty">Primero elegí un día.</p></div>
+</section>
+
+<section>
+  <h2>4. Tu turno</h2>
+  <input id="name" placeholder="Tu nombre" autocomplete="given-name">
+  <div id="sum" style="margin-top:12px"></div>
+  <div class="btns">
+    <a class="btn dis" id="wa" target="_blank" rel="noopener">Enviar por WhatsApp</a>
+  </div>
+  <p class="note">Tu turno queda reservado cuando te confirmemos por mensaje.</p>
+</section>
+</main>
+<div id="toast"></div>
+
+<script>
+var WA='5493417820119';
+var SERV=[
+ {id:'semi',n:'Semipermanente',p:12000,max:1},
+ {id:'kap',n:'Kapping',p:14000,max:1},
+ {id:'soft',n:'Soft Gel',p:18000,max:1},
+ {id:'ret',n:'Retirado',p:4000,max:1},
+ {id:'full',n:'Full Set',p:5000,max:1,add:true,s:'Se suma al servicio'},
+ {id:'str',n:'Strass / Apliqué',p:1500,max:20,s:'Precio por unidad'},
+ {id:'c1',n:'Soft Gel + Pies',p:30000,max:1,s:'Promo de diciembre'},
+ {id:'c2',n:'Semipermanente + Pies',p:24000,max:1,s:'Promo de diciembre'}
+];
+var DOW=['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+var MES='diciembre';
+var cart={}, selDay=null, selTime=null;
+var booked=[], adminOn=false;
+function key(d,t){return '2026-12-'+(d<10?'0':'')+d+' '+t}
+function isBooked(d,t){return booked.indexOf(key(d,t))>=0}
+function dayFull(d){return info(d).s.every(function(t){return isBooked(d,t)||timePast(d,t)})}
+function $(i){return document.getElementById(i)}
+function fmt(n){return '$'+String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,'.')}
+function info(d){
+  var w=new Date(2026,11,d).getDay(), s, r=0, closed=false;
+  if(w>=1&&w<=4) s=['17:00','18:30'];
+  else if(w===5) s=['16:00','18:00'];
+  else if(w===6) s=['08:00','10:00','14:30','16:30'];
+  else {s=['08:00','10:00'];r=15}
+  if(d===24){s=['08:00','10:00','14:30','16:30'];r=20}
+  if(d===31){r=20}
+  if(d===25){closed=true;s=[]}
+  return {w:w,s:s,r:r,closed:closed};
+}
+function isPast(d){var n=new Date();return new Date(2026,11,d,23,59)<n}
+function timePast(d,t){var p=t.split(':');return new Date(2026,11,d,+p[0],+p[1])<new Date()}
+
+function renderServices(){
+  $('services').innerHTML=SERV.map(function(s){
+    var q=cart[s.id]||0;
+    return '<div class="item"><div class="n">'+s.n+(s.s?'<small>'+s.s+'</small>':'')+'</div>'+
+    '<div class="price">'+(s.add?'+':'')+fmt(s.p)+'</div>'+
+    '<div class="step"><button data-id="'+s.id+'" data-d="-1" aria-label="Quitar '+s.n+'"'+(q?'':' disabled')+'>−</button><b>'+q+'</b>'+
+    '<button data-id="'+s.id+'" data-d="1" aria-label="Agregar '+s.n+'"'+(q>=s.max?' disabled':'')+'>+</button></div></div>';
+  }).join('');
+}
+$('services').addEventListener('click',function(e){
+  var b=e.target.closest('button'); if(!b) return;
+  var id=b.dataset.id, s=SERV.filter(function(x){return x.id===id})[0];
+  cart[id]=Math.max(0,Math.min(s.max,(cart[id]||0)+(+b.dataset.d)));
+  renderServices(); renderSum();
+});
+
+function renderCal(){
+  var off=(new Date(2026,11,1).getDay()+6)%7, h='';
+  ['L','M','M','J','V','S','D'].forEach(function(x){h+='<div class="h">'+x+'</div>'});
+  for(var i=0;i<off;i++) h+='<div class="blank"></div>';
+  for(var d=1;d<=31;d++){
+    var f=info(d), dis=adminOn?f.closed:(f.closed||isPast(d)||dayFull(d));
+    h+='<button class="d'+(dis?' off':'')+(f.r?' rec':'')+(selDay===d?' sel':'')+'" data-d="'+d+'"'+(dis?' disabled':'')+'>'+d+'</button>';
+  }
+  $('cal').innerHTML=h;
+}
+$('cal').addEventListener('click',function(e){
+  var b=e.target.closest('.d'); if(!b||b.disabled) return;
+  selDay=+b.dataset.d; selTime=null; renderCal(); renderTimes(); renderSum();
+});
+
+function renderTimes(){
+  if(!selDay){$('times').innerHTML='<p class="empty">Primero elegí un día.</p>';return}
+  var f=info(selDay);
+  $('times').innerHTML='<p class="note" style="margin:0 0 10px">'+DOW[f.w]+' '+selDay+' de '+MES+(f.r?' · recargo '+f.r+'%':'')+'</p><div class="times">'+
+  f.s.map(function(t){
+    var b=isBooked(selDay,t), p=adminOn?false:(timePast(selDay,t)||b);
+    return '<button class="t'+(!adminOn&&selTime===t?' sel':'')+(b?' busy':'')+'" data-t="'+t+'"'+(p?' disabled':'')+'>'+t+' hs'+(b?(adminOn?' · reservado':' · ocupado'):'')+'</button>';
+  }).join('')+'</div>';
+}
+$('times').addEventListener('click',function(e){
+  var b=e.target.closest('.t'); if(!b||b.disabled) return;
+  if(adminOn){toggle(selDay,b.dataset.t);return}
+  selTime=b.dataset.t; renderTimes(); renderSum();
+});
+$('name').addEventListener('input',renderSum);
+
+function msg(){
+  var lines=[], sub=0;
+  SERV.forEach(function(s){var q=cart[s.id]||0; if(q){sub+=q*s.p; lines.push('• '+s.n+(q>1?' x'+q:'')+' — '+fmt(q*s.p))}});
+  var f=selDay?info(selDay):{r:0}, rec=Math.round(sub*f.r/100), tot=sub+rec;
+  var nm=$('name').value.trim();
+  var t='¡Hola Sol Libra Estudio! 💅 Quiero reservar un turno'+(nm?' a nombre de '+nm:'')+':\n\n'+lines.join('\n');
+  if(rec) t+='\n• Recargo '+f.r+'% — '+fmt(rec);
+  t+='\n\nTotal: '+fmt(tot);
+  if(selDay) t+='\n📅 '+DOW[f.w]+' '+selDay+' de '+MES;
+  if(selTime) t+='\n🕐 '+selTime+' hs';
+  return {text:t,sub:sub,rec:rec,tot:tot,r:f.r,has:lines.length>0};
+}
+function renderSum(){
+  var m=msg(), h='';
+  SERV.forEach(function(s){var q=cart[s.id]||0; if(q) h+='<div class="row"><span>'+s.n+(q>1?' x'+q:'')+'</span><span>'+fmt(q*s.p)+'</span></div>'});
+  if(!m.has) h='<p class="empty">Todavía no elegiste servicios.</p>';
+  else{
+    if(m.rec) h+='<div class="row"><span>Recargo '+m.r+'%</span><span>'+fmt(m.rec)+'</span></div>';
+    h+='<div class="row tot"><b>Total</b><b>'+fmt(m.tot)+'</b></div>';
+  }
+  if(selDay){var f=info(selDay);h+='<div class="row" style="margin-top:8px"><span>'+DOW[f.w]+' '+selDay+' de '+MES+(selTime?' · '+selTime+' hs':'')+'</span></div>'}
+  $('sum').innerHTML=h;
+  var ok=m.has&&selDay&&selTime, enc=encodeURIComponent(m.text);
+  $('wa').href='https://wa.me/'+WA+'?text='+enc;
+  $('wa').classList.toggle('dis',!ok);
+}
+function toast(t){var e=$('toast');e.textContent=t;e.classList.add('on');setTimeout(function(){e.classList.remove('on')},3500)}
+
+// Pegá acá el link de tu hoja de Google publicada como CSV
+var SHEET_URL='https://docs.google.com/spreadsheets/d/e/2PACX-1vS6pYnyn09Whvm2Hy-BW1NUwC0ILOWrr1UDXTnkqV-Q2AwvL8qebAnxtAZxvi5d9DfsXhOKjFGGZUPN/pub?gid=0&single=true&output=csv';
+function loadSheet(){
+  if(!SHEET_URL) return;
+  fetch(SHEET_URL+(SHEET_URL.indexOf('?')>-1?'&':'?')+'t='+Date.now())
+  .then(function(r){return r.text()})
+  .then(function(txt){
+    var out=[];
+    txt.split(/\r?\n/).forEach(function(l){
+      var t=l.match(/(\d{1,2}):(\d{2})/); if(!t) return;
+      var hh=+t[1], d, m;
+      var iso=l.match(/(\d{4})-(\d{1,2})-(\d{1,2})/);
+      if(iso){ if(+iso[2]!==12) return; d=+iso[3]; }
+      else { m=l.match(/(\d{1,2})[\/\-](\d{1,2})/); if(!m||+m[2]!==12) return; d=+m[1]; }
+      out.push(key(d,(hh<10?'0':'')+hh+':'+t[2]));
+    });
+    booked=out;
+    if(selDay&&selTime&&isBooked(selDay,selTime)) selTime=null;
+    renderCal(); renderTimes(); renderSum();
+  }).catch(function(){});
+}
+renderServices(); renderCal(); renderTimes(); renderSum();
+loadSheet(); setInterval(loadSheet,60000);
+</script>
+</body>
+</html>
